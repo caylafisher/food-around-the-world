@@ -36,6 +36,7 @@
     .hits { display:grid; gap:.3rem; }
     .hits button { text-align:left; font-weight:400; background:#fff; color:var(--ink); border:1px solid var(--soft); }
     .hits button:hover { background:#f0e2bd; }
+    .hits em { color:var(--tomato); font-style:normal; font-weight:700; }
     .photos { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:.7rem; }
     .photo { border:1px solid var(--line); border-radius:5px; padding:.4rem; background:#fff; display:grid; gap:.3rem; }
     .photo img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:3px; }
@@ -70,6 +71,7 @@
           <label>Longitude <input name="lng" type="number" step="any" min="-180" max="180" /></label>
           <label>Country it's in <input name="locationCountry" required /></label>
         </div>
+        <p class="hint" style="margin:.4rem 0 0">Tip: copy "lat, lng" from a map (right-click the place) and paste it into Latitude to fill both boxes.</p>
       </fieldset>
 
       <div class="row">
@@ -81,7 +83,7 @@
             <option value="2">2 ★★</option><option value="1">1 ★</option>
           </select>
         </label>
-        <label>Date visited <input name="dateVisited" type="date" required /></label>
+        <label>Date visited <input name="dateVisited" type="date" /><span class="hint">Optional. Leave blank if you don't know.</span></label>
       </div>
 
       <label>Notes <textarea name="notes"></textarea></label>
@@ -141,11 +143,11 @@ async function loadCountries() {
 
 function renderList() {
   const list = $('#list'); list.replaceChildren();
-  for (const r of [...all].sort((a, b) => b.dateVisited.localeCompare(a.dateVisited))) {
+  for (const r of [...all].sort((a, b) => (b.dateVisited ?? '').localeCompare(a.dateVisited ?? ''))) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'item' + (r.id === editingId ? ' active' : '');
     b.textContent = r.name;
-    const s = document.createElement('small'); s.textContent = `${r.cuisine} · ${r.dateVisited}`; b.append(s);
+    const s = document.createElement('small'); s.textContent = [r.cuisine, r.dateVisited].filter(Boolean).join(' · '); b.append(s);
     b.onclick = () => edit(r.id);
     list.append(b);
   }
@@ -174,7 +176,7 @@ function fill(r) {
   form.name.value = r.name; form.id.value = r.id; form.address.value = r.address;
   form.lat.value = r.lat ?? ''; form.lng.value = r.lng ?? ''; form.locationCountry.value = r.locationCountry;
   form.cuisine.value = r.cuisine; form.cuisineCountry.value = r.cuisineCountry; form.rating.value = r.rating;
-  form.dateVisited.value = r.dateVisited; form.notes.value = r.notes; form.hideNotes.checked = r.hideNotes;
+  form.dateVisited.value = r.dateVisited ?? ''; form.notes.value = r.notes; form.hideNotes.checked = r.hideNotes;
   form.dishes.value = r.dishes.map((d) => (d.favorite ? '* ' : '') + d.name).join('\n');
   form.favorite.checked = r.favorite;
   photos = r.photos.map((p) => ({ ...p }));
@@ -190,7 +192,6 @@ function edit(id) {
 
 function startNew() {
   editingId = null; form.reset(); photos = [];
-  form.dateVisited.value = new Date().toISOString().slice(0, 10);
   form.id.readOnly = false; $('#idHint').textContent = 'Filled from the name; edit if you like.';
   $('#deleteBtn').hidden = true; $('#hits').replaceChildren(); status('');
   renderPhotos(); renderList();
@@ -199,24 +200,45 @@ function startNew() {
 form.name.addEventListener('input', () => { if (editingId === null) form.id.value = slug(form.name.value); });
 $('#newBtn').onclick = startNew;
 
+const PIN_TIP = 'Pin is only approximate (street level). For the exact spot, right-click the place in Google Maps or OpenStreetMap, copy the coordinates, and paste them into Latitude.';
+
 $('#geoBtn').onclick = async () => {
   const hits = $('#hits'); hits.replaceChildren(); status('Looking up…');
   try {
     const found = await post('/api/geocode', { query: form.address.value });
     if (!found.length) return status('No match. Try a fuller address, or enter coordinates by hand.', 'err');
-    status('Pick the right match:');
+    const anyExact = found.some((h) => h.exact);
+    status(anyExact
+      ? 'Pick the right match:'
+      : "OpenStreetMap doesn't have that street number, so these are street-level matches only. Pick the closest one, then fine-tune the pin.", anyExact ? '' : 'err');
     for (const h of found) {
-      const b = document.createElement('button'); b.type = 'button'; b.textContent = h.label;
+      const b = document.createElement('button'); b.type = 'button';
+      const tag = document.createElement('strong');
+      tag.textContent = h.exact ? '\u2713 Exact address: ' : 'Street only: ';
+      b.append(tag, document.createTextNode(h.label));
+      if (h.postcodeOk === false) {
+        const w = document.createElement('em'); w.textContent = '  (different ZIP than you typed)'; b.append(w);
+      }
       b.onclick = () => {
         form.lat.value = h.lat; form.lng.value = h.lng;
         if (h.country) form.locationCountry.value = h.country;
         if (h.countryCode && !form.cuisineCountry.value) form.cuisineCountry.value = h.countryCode;
-        hits.replaceChildren(); status('Coordinates filled in.', 'ok');
+        hits.replaceChildren();
+        if (h.exact) status('Coordinates filled in.', 'ok'); else status(PIN_TIP, 'err');
       };
       hits.append(b);
     }
   } catch (e) { status(e.message, 'err'); }
 };
+
+// Let people paste "28.5511, -81.5597" (as copied from Google Maps / OSM) into Latitude to fill both boxes.
+form.lat.addEventListener('paste', (ev) => {
+  const m = (ev.clipboardData?.getData('text') ?? '').trim().match(/^(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)$/);
+  if (!m) return;
+  ev.preventDefault();
+  form.lat.value = m[1]; form.lng.value = m[2];
+  status('Coordinates pasted into both boxes.', 'ok');
+});
 
 $('#fileInput').onchange = async (ev) => {
   const id = form.id.value;
@@ -239,7 +261,7 @@ function collect() {
     id: form.id.value.trim(), name: form.name.value.trim(), address: form.address.value.trim(),
     lat: num(form.lat.value), lng: num(form.lng.value), locationCountry: form.locationCountry.value.trim(),
     cuisineCountry: form.cuisineCountry.value, cuisine: form.cuisine.value.trim(), rating: Number(form.rating.value),
-    dateVisited: form.dateVisited.value, notes: form.notes.value.trim(), hideNotes: form.hideNotes.checked,
+    dateVisited: form.dateVisited.value || null, notes: form.notes.value.trim(), hideNotes: form.hideNotes.checked,
     dishes, photos: photos.map((p) => (p.caption ? { file: p.file, caption: p.caption } : { file: p.file })),
     favorite: form.favorite.checked,
   };

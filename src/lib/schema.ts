@@ -24,8 +24,12 @@ export const restaurantSchema = z.object({
   cuisineCountry: z.string().length(2).toUpperCase(),
   cuisine: z.string().min(1),
   rating: z.number().int().min(1).max(5),
-  /** ISO date, YYYY-MM-DD. */
-  dateVisited: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  /** ISO date, YYYY-MM-DD. Optional: null when the date isn't known. */
+  dateVisited: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .nullable()
+    .default(null),
   notes: z.string().default(''),
   hideNotes: z.boolean().default(false),
   dishes: z.array(dishSchema).default([]),

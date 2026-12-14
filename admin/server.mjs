@@ -78,20 +78,69 @@ function checkId(id) {
   return id;
 }
 
-async function geocode(query) {
-  if (typeof query !== 'string' || query.trim().length < 3) throw new HttpError(400, 'Enter an address first');
+async function nominatim(params) {
   const url = new URL('https://nominatim.openstreetmap.org/search');
-  url.search = new URLSearchParams({ q: query.trim(), format: 'jsonv2', addressdetails: '1', limit: '5' });
+  url.search = new URLSearchParams({ format: 'jsonv2', addressdetails: '1', limit: '5', ...params });
   const r = await fetch(url, { headers: { 'user-agent': 'food-around-the-world-admin', 'accept-language': 'en' } });
   if (!r.ok) throw new HttpError(502, `Geocoder returned ${r.status}`);
-  const hits = await r.json();
-  return hits.map((h) => ({
-    label: h.display_name,
-    lat: Number(Number(h.lat).toFixed(6)),
-    lng: Number(Number(h.lon).toFixed(6)),
-    country: h.address?.country ?? '',
-    countryCode: (h.address?.country_code ?? '').toUpperCase(),
-  }));
+  return r.json();
+}
+
+/**
+ * Look an address up on OpenStreetMap Nominatim.
+ *
+ * OpenStreetMap does not know every building, so a typed street number is not always matched.
+ * Each result says whether it matched the number (`exact`) and whether its postcode agrees with
+ * the one typed (`postcodeOk`). When nothing matches exactly and the address has a US ZIP, we retry
+ * without the city, because a wrong or alternate city name ("Orlando" vs the postal "Winter Garden")
+ * otherwise outweighs the ZIP and sends the pin to the wrong part of town.
+ */
+async function geocode(query) {
+  if (typeof query !== 'string' || query.trim().length < 3) throw new HttpError(400, 'Enter an address first');
+  const q = query.trim();
+  const firstSegment = q.split(',')[0];
+  // The street line, cut after the street-type word so a city typed without a comma
+  // ("12793 W Colonial Dr. Orlando, FL") is not included.
+  const STREET_TYPE = /^(.*?\b(?:st|street|ave|avenue|blvd|boulevard|dr|drive|rd|road|ln|lane|way|ct|court|pl|place|pkwy|parkway|hwy|highway|cir|circle|ter|terrace|trl|trail|sq|square)\b\.?)(?=\s|,|$)/i;
+  const streetLine = firstSegment.match(STREET_TYPE)?.[1] ?? firstSegment;
+  const numbers = (firstSegment.match(/\d+[a-zA-Z]?/g) ?? []).map((n) => n.toLowerCase());
+  // US ZIP: the last 5-digit group, unless it is just a leading house number such as "12000 W Colonial Dr".
+  const zips = [...q.matchAll(/\b\d{5}(?:-\d{4})?\b/g)];
+  const lastZip = zips.at(-1);
+  const zip = lastZip && !(zips.length === 1 && lastZip.index === 0) ? lastZip[0] : undefined;
+
+  const annotate = (h) => {
+    const house = (h.address?.house_number ?? '').toLowerCase();
+    const postcode = h.address?.postcode ?? '';
+    return {
+      placeId: h.place_id,
+      label: h.display_name,
+      lat: Number(Number(h.lat).toFixed(6)),
+      lng: Number(Number(h.lon).toFixed(6)),
+      country: h.address?.country ?? '',
+      countryCode: (h.address?.country_code ?? '').toUpperCase(),
+      houseNumber: h.address?.house_number ?? '',
+      exact: house !== '' && numbers.some((n) => house === n || house.split(/[-–;,\s]+/).includes(n)),
+      postcodeOk: zip ? postcode.startsWith(zip.slice(0, 5)) : null,
+    };
+  };
+
+  let hits = (await nominatim({ q })).map(annotate);
+
+  if (zip && !hits.some((h) => h.exact)) {
+    await new Promise((r) => setTimeout(r, 1100)); // Nominatim allows 1 request per second
+    const retry = (await nominatim({ q: `${streetLine}, ${zip}` })).map(annotate);
+    const seen = new Set(hits.map((h) => h.placeId));
+    hits = hits.concat(retry.filter((h) => !seen.has(h.placeId)));
+  }
+
+  // Best first: exact number match, then postcode agrees, then the geocoder's own order.
+  const rank = (h) => (h.exact ? 0 : 2) + (h.postcodeOk === false ? 1 : 0);
+  return hits
+    .map((h, i) => ({ h, i }))
+    .sort((x, y) => rank(x.h) - rank(y.h) || x.i - y.i)
+    .map(({ h }) => h)
+    .slice(0, 6);
 }
 
 async function savePhoto(req, url) {

@@ -11,9 +11,9 @@ for (const r of parsed) {
   ids.add(r.id);
 }
 
-/** Newest visit first. */
+/** Newest visit first; entries with no date go last. */
 export const restaurants: Restaurant[] = [...parsed].sort((a, b) =>
-  b.dateVisited.localeCompare(a.dateVisited),
+  (b.dateVisited ?? '').localeCompare(a.dateVisited ?? ''),
 );
 
 export const favorites = restaurants.filter((r) => r.favorite);
@@ -32,7 +32,8 @@ export function flag(code: string): string {
     .join('');
 }
 
-export function formatDate(iso: string): string {
+export function formatDate(iso: string | null): string | null {
+  if (!iso) return null;
   return new Date(`${iso}T00:00:00`).toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'short',

@@ -29,7 +29,7 @@ const photo = r.photos[0];
   <div class="card-body">
     <h3><a class="card-link" href={withBase(`restaurants/${r.id}/`)}>{r.name}</a></h3>
     <div class="card-meta">
-      {r.cuisine} · {r.locationCountry} · {formatDate(r.dateVisited)}
+      {[r.cuisine, r.locationCountry, formatDate(r.dateVisited)].filter(Boolean).join(' · ')}
     </div>
     <div class="stars" aria-label={`${r.rating} out of 5 stars`}>
       {'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}

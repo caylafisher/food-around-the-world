@@ -14,7 +14,7 @@ const pins = restaurants
     cuisine: r.cuisine,
     rating: r.rating,
     flag: flag(r.cuisineCountry),
-    meta: `${r.cuisine} · ${r.locationCountry} · ${formatDate(r.dateVisited)}`,
+    meta: [r.cuisine, r.locationCountry, formatDate(r.dateVisited)].filter(Boolean).join(' · '),
     photo: r.photos[0] ? photoUrl(r.id, r.photos[0].file, true) : null,
   }));
 const missing = restaurants.length - pins.length;

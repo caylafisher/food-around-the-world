@@ -6,7 +6,7 @@ import { restaurants } from '../lib/restaurants';
 const uniq = (xs: string[]) => [...new Set(xs)].sort((a, b) => a.localeCompare(b));
 const cuisines = uniq(restaurants.map((r) => r.cuisine));
 const countries = uniq(restaurants.map((r) => r.locationCountry));
-const years = uniq(restaurants.map((r) => r.dateVisited.slice(0, 4))).reverse();
+const years = uniq(restaurants.flatMap((r) => (r.dateVisited ? [r.dateVisited.slice(0, 4)] : []))).reverse();
 ---
 
 <Base title="Gallery · Food Around the World">
@@ -44,7 +44,7 @@ const years = uniq(restaurants.map((r) => r.dateVisited.slice(0, 4))).reverse();
           data-cuisine={r.cuisine}
           data-country={r.locationCountry}
           data-rating={r.rating}
-          data-year={r.dateVisited.slice(0, 4)}
+          data-year={r.dateVisited?.slice(0, 4) ?? ''}
           data-fav={r.favorite ? '1' : '0'}
           data-text={[r.name, r.cuisine, r.locationCountry, r.address, r.hideNotes ? '' : r.notes, ...r.dishes.map((d) => d.name)]
             .join(' ')

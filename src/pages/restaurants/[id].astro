@@ -9,6 +9,7 @@ export function getStaticPaths() {
 }
 
 const { r: restaurant } = Astro.props as { r: Restaurant };
+const visited = formatDate(restaurant.dateVisited);
 const mapsUrl =
   restaurant.lat != null && restaurant.lng != null
     ? `https://www.openstreetmap.org/?mlat=${restaurant.lat}&mlon=${restaurant.lng}#map=16/${restaurant.lat}/${restaurant.lng}`
@@ -24,7 +25,7 @@ const mapsUrl =
       <div>
         <h1>{restaurant.name}</h1>
         <p class="card-meta">
-          {restaurant.cuisine} · {restaurant.locationCountry} · visited {formatDate(restaurant.dateVisited)}
+          {[restaurant.cuisine, restaurant.locationCountry, visited && `visited ${visited}`].filter(Boolean).join(' · ')}
         </p>
         <div class="stars" aria-label={`${restaurant.rating} out of 5 stars`}>
           {'★'.repeat(restaurant.rating)}{'☆'.repeat(5 - restaurant.rating)}
