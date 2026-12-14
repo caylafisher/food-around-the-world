@@ -13,7 +13,11 @@
     "notes": "",
     "hideNotes": false,
     "dishes": [],
-    "photos": [],
+    "photos": [
+      {
+        "file": "sticksnsushi-mxnu7azn.webp"
+      }
+    ],
     "favorite": true
   },
   {
@@ -30,7 +34,12 @@
     "notes": "",
     "hideNotes": false,
     "dishes": [],
-    "photos": [],
+    "photos": [
+      {
+        "file": "dop-mxnu09qv.webp",
+        "caption": "Goat Hot Dog"
+      }
+    ],
     "favorite": true
   },
   {
@@ -47,7 +56,11 @@
     "notes": "",
     "hideNotes": false,
     "dishes": [],
-    "photos": [],
+    "photos": [
+      {
+        "file": "stpeders-mxnucuyj.webp"
+      }
+    ],
     "favorite": false
   },
   {
@@ -64,7 +77,11 @@
     "notes": "",
     "hideNotes": false,
     "dishes": [],
-    "photos": [],
+    "photos": [
+      {
+        "file": "hallernes-mxnu7kcw.webp"
+      }
+    ],
     "favorite": false
   },
   {
@@ -81,7 +98,11 @@
     "notes": "",
     "hideNotes": false,
     "dishes": [],
-    "photos": [],
+    "photos": [
+      {
+        "file": "vaffelbageren-mxnu7ss4.webp"
+      }
+    ],
     "favorite": false
   },
   {
@@ -98,7 +119,11 @@
     "notes": "",
     "hideNotes": false,
     "dishes": [],
-    "photos": [],
+    "photos": [
+      {
+        "file": "fabrique-mxnu721p.webp"
+      }
+    ],
     "favorite": false
   },
   {
