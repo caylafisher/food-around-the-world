@@ -1,0 +1,109 @@
+---
+import Base from '../layouts/Base.astro';
+import { restaurants, flag, formatDate } from '../lib/restaurants';
+
+const pins = restaurants
+  .filter((r) => r.lat != null && r.lng != null)
+  .map((r) => ({
+    id: r.id,
+    name: r.name,
+    lat: r.lat,
+    lng: r.lng,
+    cuisine: r.cuisine,
+    rating: r.rating,
+    flag: flag(r.cuisineCountry),
+    meta: `${r.cuisine} · ${r.locationCountry} · ${formatDate(r.dateVisited)}`,
+    photo: r.photos[0] ? `/photos/${r.id}/${r.photos[0].file}` : null,
+  }));
+const missing = restaurants.length - pins.length;
+---
+
+<Base title="Map · Food Around the World">
+  <h1 class="page-title">Map</h1>
+
+  <div class="map-controls">
+    <label>
+      Color pins by
+      <select id="colorBy">
+        <option value="cuisine">Cuisine</option>
+        <option value="rating">Rating</option>
+      </select>
+    </label>
+    <ul id="legend" class="legend" aria-label="Legend"></ul>
+  </div>
+
+  <div id="map" role="application" aria-label="Map of restaurants"></div>
+  {missing > 0 && <p class="card-meta">{missing} restaurant(s) have no coordinates yet and aren't shown.</p>}
+
+  <script id="pins" type="application/json" set:html={JSON.stringify(pins)} />
+</Base>
+
+<script>
+  import L from 'leaflet';
+  import 'leaflet/dist/leaflet.css';
+
+  type Pin = {
+    id: string; name: string; lat: number; lng: number; cuisine: string; rating: number;
+    flag: string; meta: string; photo: string | null;
+  };
+  const pins: Pin[] = JSON.parse(document.getElementById('pins')!.textContent!);
+
+  const palette = ['#d9482b', '#1f7a7a', '#e8a627', '#7a4fa3', '#3f8f3f', '#c2527d', '#2f5fa8', '#8a6a3b'];
+  const ratingColors: Record<number, string> = {
+    1: '#9a9a9a', 2: '#7a9fb3', 3: '#1f7a7a', 4: '#e8a627', 5: '#d9482b',
+  };
+  const cuisines = [...new Set(pins.map((p) => p.cuisine))].sort();
+  const cuisineColor = (c: string) => palette[cuisines.indexOf(c) % palette.length];
+
+  const map = L.map('map', { worldCopyJump: true }).setView([20, 0], 2);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  }).addTo(map);
+
+  const esc = (s: string) =>
+    s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+  const icon = (color: string) =>
+    L.divIcon({
+      className: 'pin',
+      html: `<span style="background:${color}"></span>`,
+      iconSize: [26, 26],
+      iconAnchor: [13, 26],
+      popupAnchor: [0, -24],
+    });
+
+  const popup = (p: Pin) => `
+    <div class="pop">
+      ${p.photo ? `<img src="${esc(p.photo)}" alt="" />` : `<div class="pop-flag">${p.flag}</div>`}
+      <strong>${esc(p.name)}</strong>
+      <div class="pop-meta">${esc(p.meta)}</div>
+      <div class="stars">${'★'.repeat(p.rating)}${'☆'.repeat(5 - p.rating)}</div>
+      <a href="/restaurants/${esc(p.id)}/">View details →</a>
+    </div>`;
+
+  const markers = pins.map((p) => ({
+    p,
+    m: L.marker([p.lat, p.lng], { icon: icon('#999'), title: p.name }).bindPopup(popup(p)).addTo(map),
+  }));
+
+  if (pins.length > 0) {
+    map.fitBounds(L.latLngBounds(pins.map((p) => [p.lat, p.lng] as [number, number])), { padding: [40, 40], maxZoom: 6 });
+  }
+
+  const select = document.getElementById('colorBy') as HTMLSelectElement;
+  const legend = document.getElementById('legend')!;
+
+  const render = () => {
+    const byRating = select.value === 'rating';
+    for (const { p, m } of markers) m.setIcon(icon(byRating ? ratingColors[p.rating] : cuisineColor(p.cuisine)));
+    const entries: [string, string][] = byRating
+      ? [5, 4, 3, 2, 1].map((n) => [`${n} ★`, ratingColors[n]])
+      : cuisines.map((c) => [c, cuisineColor(c)]);
+    legend.innerHTML = entries
+      .map(([label, color]) => `<li><span class="swatch" style="background:${color}"></span>${esc(label)}</li>`)
+      .join('');
+  };
+  select.addEventListener('change', render);
+  render();
+</script>

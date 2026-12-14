@@ -26,7 +26,7 @@ const photo = r.photos[0];
     }
   </div>
   <div class="card-body">
-    <h3>{r.name}</h3>
+    <h3><a class="card-link" href={`/restaurants/${r.id}/`}>{r.name}</a></h3>
     <div class="card-meta">
       {r.cuisine} · {r.locationCountry} · {formatDate(r.dateVisited)}
     </div>

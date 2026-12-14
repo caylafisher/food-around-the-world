@@ -1,0 +1,115 @@
+---
+import Base from '../layouts/Base.astro';
+import RestaurantCard from '../components/RestaurantCard.astro';
+import { restaurants } from '../lib/restaurants';
+
+const uniq = (xs: string[]) => [...new Set(xs)].sort((a, b) => a.localeCompare(b));
+const cuisines = uniq(restaurants.map((r) => r.cuisine));
+const countries = uniq(restaurants.map((r) => r.locationCountry));
+const years = uniq(restaurants.map((r) => r.dateVisited.slice(0, 4))).reverse();
+---
+
+<Base title="Gallery · Food Around the World">
+  <h1 class="page-title">Gallery</h1>
+
+  <form class="filters" id="filters" role="search" aria-label="Filter restaurants">
+    <input type="search" name="q" placeholder="Search name, dish, notes…" aria-label="Search" />
+    <select name="cuisine" aria-label="Cuisine">
+      <option value="">All cuisines</option>
+      {cuisines.map((c) => <option value={c}>{c}</option>)}
+    </select>
+    <select name="country" aria-label="Country">
+      <option value="">All countries</option>
+      {countries.map((c) => <option value={c}>{c}</option>)}
+    </select>
+    <select name="rating" aria-label="Minimum rating">
+      <option value="">Any rating</option>
+      {[5, 4, 3, 2, 1].map((n) => <option value={n}>{n}+ stars</option>)}
+    </select>
+    <select name="year" aria-label="Year visited">
+      <option value="">Any year</option>
+      {years.map((y) => <option value={y}>{y}</option>)}
+    </select>
+    <label class="check"><input type="checkbox" name="fav" /> Top picks only</label>
+    <button type="reset" class="reset">Clear</button>
+  </form>
+
+  <p id="count" class="card-meta" aria-live="polite"></p>
+
+  <div class="grid" id="results">
+    {
+      restaurants.map((r) => (
+        <div
+          class="item"
+          data-cuisine={r.cuisine}
+          data-country={r.locationCountry}
+          data-rating={r.rating}
+          data-year={r.dateVisited.slice(0, 4)}
+          data-fav={r.favorite ? '1' : '0'}
+          data-text={[r.name, r.cuisine, r.locationCountry, r.address, r.hideNotes ? '' : r.notes, ...r.dishes.map((d) => d.name)]
+            .join(' ')
+            .toLowerCase()}
+        >
+          <RestaurantCard restaurant={r} />
+        </div>
+      ))
+    }
+  </div>
+  <p id="empty" class="empty" hidden>No restaurants match those filters.</p>
+</Base>
+
+<script>
+  const form = document.getElementById('filters') as HTMLFormElement;
+  const items = [...document.querySelectorAll<HTMLElement>('#results .item')];
+  const count = document.getElementById('count')!;
+  const empty = document.getElementById('empty')!;
+
+  const fromUrl = () => {
+    const p = new URLSearchParams(location.search);
+    for (const [k, v] of p) {
+      const el = form.elements.namedItem(k);
+      if (el instanceof HTMLInputElement && el.type === 'checkbox') el.checked = v === '1';
+      else if (el instanceof HTMLInputElement || el instanceof HTMLSelectElement) el.value = v;
+    }
+  };
+
+  const apply = () => {
+    const d = new FormData(form);
+    const q = String(d.get('q') ?? '').trim().toLowerCase();
+    const cuisine = String(d.get('cuisine') ?? '');
+    const country = String(d.get('country') ?? '');
+    const rating = Number(d.get('rating') || 0);
+    const year = String(d.get('year') ?? '');
+    const fav = d.get('fav') === 'on';
+
+    let shown = 0;
+    for (const el of items) {
+      const ok =
+        (!q || el.dataset.text!.includes(q)) &&
+        (!cuisine || el.dataset.cuisine === cuisine) &&
+        (!country || el.dataset.country === country) &&
+        Number(el.dataset.rating) >= rating &&
+        (!year || el.dataset.year === year) &&
+        (!fav || el.dataset.fav === '1');
+      el.hidden = !ok;
+      if (ok) shown++;
+    }
+    count.textContent = `${shown} of ${items.length} restaurants`;
+    empty.hidden = shown !== 0;
+
+    const p = new URLSearchParams();
+    if (q) p.set('q', q);
+    if (cuisine) p.set('cuisine', cuisine);
+    if (country) p.set('country', country);
+    if (rating) p.set('rating', String(rating));
+    if (year) p.set('year', year);
+    if (fav) p.set('fav', '1');
+    const qs = p.toString();
+    history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+  };
+
+  form.addEventListener('input', apply);
+  form.addEventListener('reset', () => setTimeout(apply));
+  fromUrl();
+  apply();
+</script>

@@ -1,0 +1,81 @@
+---
+import Base from '../../layouts/Base.astro';
+import { restaurants, flag, formatDate } from '../../lib/restaurants';
+import type { Restaurant } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return restaurants.map((r) => ({ params: { id: r.id }, props: { r } }));
+}
+
+const { r: restaurant } = Astro.props as { r: Restaurant };
+const mapsUrl =
+  restaurant.lat != null && restaurant.lng != null
+    ? `https://www.openstreetmap.org/?mlat=${restaurant.lat}&mlon=${restaurant.lng}#map=16/${restaurant.lat}/${restaurant.lng}`
+    : null;
+---
+
+<Base title={`${restaurant.name} · Food Around the World`}>
+  <p class="back"><a href="/gallery/">← Back to gallery</a></p>
+
+  <article class="detail">
+    <header class="detail-head">
+      <span class="detail-flag" aria-hidden="true">{flag(restaurant.cuisineCountry)}</span>
+      <div>
+        <h1>{restaurant.name}</h1>
+        <p class="card-meta">
+          {restaurant.cuisine} · {restaurant.locationCountry} · visited {formatDate(restaurant.dateVisited)}
+        </p>
+        <div class="stars" aria-label={`${restaurant.rating} out of 5 stars`}>
+          {'★'.repeat(restaurant.rating)}{'☆'.repeat(5 - restaurant.rating)}
+          {restaurant.favorite && <span class="fav-inline">Top pick</span>}
+        </div>
+      </div>
+    </header>
+
+    {
+      restaurant.photos.length > 0 ? (
+        <div class="photo-strip">
+          {restaurant.photos.map((p) => (
+            <figure>
+              <img src={`/photos/${restaurant.id}/${p.file}`} alt={p.caption ?? restaurant.name} loading="lazy" />
+              {p.caption && <figcaption>{p.caption}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      ) : (
+        <div class="photo-empty">No photos yet</div>
+      )
+    }
+
+    {
+      !restaurant.hideNotes && restaurant.notes && (
+        <section>
+          <h2 class="section-title">Notes</h2>
+          <p class="card-note big">{restaurant.notes}</p>
+        </section>
+      )
+    }
+
+    {
+      restaurant.dishes.length > 0 && (
+        <section>
+          <h2 class="section-title">What I ate</h2>
+          <ul class="dishes">
+            {restaurant.dishes.map((d) => (
+              <li class:list={{ fav: d.favorite }}>
+                {d.name}
+                {d.favorite && <span title="Favorite dish"> ★</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <section>
+      <h2 class="section-title">Where</h2>
+      <p>{restaurant.address}</p>
+      {mapsUrl && <p><a href={mapsUrl} target="_blank" rel="noopener">View on OpenStreetMap ↗</a></p>}
+    </section>
+  </article>
+</Base>
