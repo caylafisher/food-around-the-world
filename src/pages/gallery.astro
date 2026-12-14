@@ -6,6 +6,7 @@ import { restaurants } from '../lib/restaurants';
 const uniq = (xs: string[]) => [...new Set(xs)].sort((a, b) => a.localeCompare(b));
 const cuisines = uniq(restaurants.map((r) => r.cuisine));
 const countries = uniq(restaurants.map((r) => r.locationCountry));
+const cuisineCounts = cuisines.map((c) => [c, restaurants.filter((r) => r.cuisine === c).length] as const);
 const years = uniq(restaurants.flatMap((r) => (r.dateVisited ? [r.dateVisited.slice(0, 4)] : []))).reverse();
 ---
 
@@ -33,6 +34,16 @@ const years = uniq(restaurants.flatMap((r) => (r.dateVisited ? [r.dateVisited.sl
     <label class="check"><input type="checkbox" name="fav" /> Top picks only</label>
     <button type="reset" class="reset">Clear</button>
   </form>
+
+  <div id="cuisines" class="chips" role="group" aria-label="Browse by cuisine">
+    {
+      cuisineCounts.map(([c, n]) => (
+        <button type="button" class="chip" data-cuisine={c} aria-pressed="false">
+          {c} <span class="chip-count">{n}</span>
+        </button>
+      ))
+    }
+  </div>
 
   <p id="count" class="card-meta" aria-live="polite"></p>
 
@@ -62,6 +73,7 @@ const years = uniq(restaurants.flatMap((r) => (r.dateVisited ? [r.dateVisited.sl
   const form = document.getElementById('filters') as HTMLFormElement;
   const items = [...document.querySelectorAll<HTMLElement>('#results .item')];
   const count = document.getElementById('count')!;
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('#cuisines .chip')];
   const empty = document.getElementById('empty')!;
 
   const fromUrl = () => {
@@ -94,6 +106,7 @@ const years = uniq(restaurants.flatMap((r) => (r.dateVisited ? [r.dateVisited.sl
       el.hidden = !ok;
       if (ok) shown++;
     }
+    for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.cuisine === cuisine));
     count.textContent = `${shown} of ${items.length} restaurants`;
     empty.hidden = shown !== 0;
 
@@ -105,9 +118,17 @@ const years = uniq(restaurants.flatMap((r) => (r.dateVisited ? [r.dateVisited.sl
     if (year) p.set('year', year);
     if (fav) p.set('fav', '1');
     const qs = p.toString();
-    history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+    history.replaceState(null, '', location.pathname + (qs ? `?${qs}` : '') + location.hash);
   };
 
+  // Cuisine chips: click to filter, click again to clear.
+  for (const chip of chips) {
+    chip.addEventListener('click', () => {
+      const select = form.elements.namedItem('cuisine') as HTMLSelectElement;
+      select.value = select.value === chip.dataset.cuisine ? '' : chip.dataset.cuisine!;
+      apply();
+    });
+  }
   form.addEventListener('input', apply);
   form.addEventListener('reset', () => setTimeout(apply));
   fromUrl();

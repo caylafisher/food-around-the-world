@@ -857,3 +857,70 @@ main:focus {
     align-items: flex-start;
   }
 }
+
+/* Stat stickers are links */
+a.stamp {
+  display: block;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+a.stamp:nth-child(n):hover,
+a.stamp:nth-child(n):focus-visible {
+  color: var(--ink);
+  transform: translate(-3px, -3px) rotate(0deg);
+  box-shadow: 8px 8px 0 var(--ink);
+}
+a.stamp:nth-child(n):active {
+  transform: translate(2px, 2px) rotate(0deg);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+/* Cuisine chips on the gallery */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  scroll-margin-top: 1rem;
+}
+.chip {
+  font: inherit;
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 0.25rem 0.5rem 0.25rem 0.9rem;
+  box-shadow: 2px 2px 0 var(--ink);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+.chip:hover {
+  background: var(--sunshine);
+}
+.chip:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+.chip[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.chip-count {
+  display: inline-block;
+  min-width: 1.5em;
+  margin-left: 0.3rem;
+  padding: 0 0.4em;
+  border-radius: 999px;
+  background: var(--sunshine);
+  color: var(--ink);
+  font-size: 0.85em;
+  text-align: center;
+}
+.chip[aria-pressed='true'] .chip-count {
+  background: var(--paper);
+}
+#collected {
+  scroll-margin-top: 1rem;
+}

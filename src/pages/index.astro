@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import RestaurantCard from '../components/RestaurantCard.astro';
 import { restaurants, favorites, countriesTried } from '../lib/restaurants';
+import { withBase } from '../lib/url';
 
 const recent = restaurants.slice(0, 6);
 const cuisines = new Set(restaurants.map((r) => r.cuisine));
@@ -14,10 +15,18 @@ const cuisines = new Set(restaurants.map((r) => r.cuisine));
   </section>
 
   <section class="stats" aria-label="Stats">
-    <div class="stamp"><strong>{restaurants.length}</strong><small>Restaurants</small></div>
-    <div class="stamp"><strong>{countriesTried.size}</strong><small>Countries</small></div>
-    <div class="stamp"><strong>{cuisines.size}</strong><small>Cuisines</small></div>
-    <div class="stamp"><strong>{favorites.length}</strong><small>Top picks</small></div>
+    <a class="stamp" href={withBase('gallery/')}>
+      <strong>{restaurants.length}</strong><small>Restaurants</small>
+    </a>
+    <a class="stamp" href={withBase('passport/#collected')}>
+      <strong>{countriesTried.size}</strong><small>Countries</small>
+    </a>
+    <a class="stamp" href={withBase('gallery/#cuisines')}>
+      <strong>{cuisines.size}</strong><small>Cuisines</small>
+    </a>
+    <a class="stamp" href={withBase('gallery/?fav=1')}>
+      <strong>{favorites.length}</strong><small>Top picks</small>
+    </a>
   </section>
 
   {

@@ -47,7 +47,7 @@ const byCountry = tried.map((c) => ({
     }
   </ul>
 
-  <h2 class="section-title">Stamps collected</h2>
+  <h2 class="section-title" id="collected">Stamps collected</h2>
   {tried.length === 0 && <p class="empty">No stamps yet. Go eat something.</p>}
   {
     byCountry.map((c) => (
