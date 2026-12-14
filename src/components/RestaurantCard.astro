@@ -1,0 +1,38 @@
+---
+import type { Restaurant } from '../lib/schema';
+import { flag, formatDate } from '../lib/restaurants';
+
+interface Props {
+  restaurant: Restaurant;
+}
+
+const { restaurant: r } = Astro.props;
+const photo = r.photos[0];
+---
+
+<article class="card">
+  {r.favorite && <span class="fav-badge">Top pick</span>}
+  <div class="card-photo">
+    {
+      photo ? (
+        <img
+          src={`/photos/${r.id}/${photo.file}`}
+          alt={photo.caption ?? r.name}
+          loading="lazy"
+        />
+      ) : (
+        <span aria-hidden="true">{flag(r.cuisineCountry)}</span>
+      )
+    }
+  </div>
+  <div class="card-body">
+    <h3>{r.name}</h3>
+    <div class="card-meta">
+      {r.cuisine} · {r.locationCountry} · {formatDate(r.dateVisited)}
+    </div>
+    <div class="stars" aria-label={`${r.rating} out of 5 stars`}>
+      {'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}
+    </div>
+    {!r.hideNotes && r.notes && <p class="card-note">{r.notes}</p>}
+  </div>
+</article>

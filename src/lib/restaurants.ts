@@ -1,0 +1,35 @@
+import raw from '../../data/restaurants.json';
+import { restaurantSchema, type Restaurant } from './schema';
+
+/** Validated at build time: a bad entry fails the build with a clear message. */
+const parsed = restaurantSchema.array().parse(raw);
+
+const ids = new Set<string>();
+for (const r of parsed) {
+  if (ids.has(r.id)) throw new Error(`Duplicate restaurant id: ${r.id}`);
+  ids.add(r.id);
+}
+
+/** Newest visit first. */
+export const restaurants: Restaurant[] = [...parsed].sort((a, b) =>
+  b.dateVisited.localeCompare(a.dateVisited),
+);
+
+export const favorites = restaurants.filter((r) => r.favorite);
+
+export const countriesTried = new Set(restaurants.map((r) => r.cuisineCountry));
+
+/** Turn an ISO alpha-2 code into a flag emoji. */
+export function flag(code: string): string {
+  return [...code.toUpperCase()]
+    .map((c) => String.fromCodePoint(0x1f1e6 + c.charCodeAt(0) - 65))
+    .join('');
+}
+
+export function formatDate(iso: string): string {
+  return new Date(`${iso}T00:00:00`).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+}

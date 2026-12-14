@@ -1,0 +1,223 @@
+:root {
+  --paper: #f6ecd6;
+  --paper-dark: #ead9b5;
+  --ink: #2b2118;
+  --ink-soft: #6b5a48;
+  --tomato: #d9482b;
+  --teal: #1f7a7a;
+  --mustard: #e8a627;
+  --radius: 6px;
+  --font-display: 'Rockwell', 'Georgia', serif;
+  --font-hand: 'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive;
+  --font-body: 'Avenir Next', 'Trebuchet MS', system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(rgba(120, 90, 50, 0.07) 1px, transparent 1px),
+    radial-gradient(rgba(120, 90, 50, 0.05) 1px, transparent 1px);
+  background-size: 22px 22px, 37px 37px;
+  background-position: 0 0, 11px 17px;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--teal);
+}
+
+.wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+/* Header / nav */
+.site-header {
+  border-bottom: 3px double var(--ink);
+  padding: 1rem 0;
+}
+.site-header .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.brand {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+}
+.brand span {
+  color: var(--tomato);
+}
+nav a {
+  margin-left: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--ink);
+  border-bottom: 2px solid transparent;
+}
+nav a:hover,
+nav a[aria-current='page'] {
+  border-bottom-color: var(--tomato);
+}
+
+.site-footer {
+  margin-top: 4rem;
+  padding: 1.5rem 0 3rem;
+  border-top: 3px double var(--ink);
+  color: var(--ink-soft);
+  font-family: var(--font-hand);
+  text-align: center;
+}
+
+/* Hero */
+.hero {
+  padding: 3rem 0 2rem;
+  text-align: center;
+}
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 7vw, 4rem);
+  line-height: 1.05;
+  margin: 0 0 0.5rem;
+}
+.hero p {
+  font-family: var(--font-hand);
+  font-size: 1.4rem;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+/* Stamp-style stat badges */
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin: 2rem 0;
+}
+.stamp {
+  border: 3px solid var(--tomato);
+  color: var(--tomato);
+  border-radius: var(--radius);
+  padding: 0.5rem 1.1rem;
+  text-align: center;
+  transform: rotate(-2deg);
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  outline: 2px dashed var(--tomato);
+  outline-offset: 3px;
+}
+.stamp:nth-child(even) {
+  border-color: var(--teal);
+  color: var(--teal);
+  outline-color: var(--teal);
+  transform: rotate(1.5deg);
+}
+.stamp strong {
+  display: block;
+  font-size: 2rem;
+  line-height: 1;
+}
+.stamp small {
+  font-size: 0.7rem;
+}
+
+h2.section-title {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  margin: 2.5rem 0 1rem;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 0.25rem;
+}
+
+/* Cards */
+.grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+.card {
+  background: #fffaf0;
+  border: 1px solid var(--paper-dark);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 0 var(--paper-dark), 0 6px 14px rgba(60, 40, 10, 0.12);
+  overflow: hidden;
+  position: relative;
+}
+.card:nth-child(3n + 1) {
+  transform: rotate(-0.6deg);
+}
+.card:nth-child(3n) {
+  transform: rotate(0.5deg);
+}
+.card-photo {
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  font-size: 3.5rem;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--paper-dark),
+    var(--paper-dark) 10px,
+    var(--paper) 10px,
+    var(--paper) 20px
+  );
+}
+.card-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.card-body {
+  padding: 0.75rem 1rem 1rem;
+}
+.card-body h3 {
+  font-family: var(--font-display);
+  margin: 0;
+  font-size: 1.15rem;
+}
+.card-meta {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+.card-note {
+  font-family: var(--font-hand);
+  font-size: 1.05rem;
+  margin: 0.4rem 0 0;
+}
+.stars {
+  color: var(--mustard);
+  letter-spacing: 0.1em;
+}
+.fav-badge {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  background: var(--mustard);
+  color: var(--ink);
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  transform: rotate(4deg);
+}

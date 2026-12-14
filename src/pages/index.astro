@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import RestaurantCard from '../components/RestaurantCard.astro';
+import { restaurants, favorites, countriesTried } from '../lib/restaurants';
+
+const recent = restaurants.slice(0, 6);
+const cuisines = new Set(restaurants.map((r) => r.cuisine));
+---
+
+<Base>
+  <section class="hero">
+    <h1>Food Around the World</h1>
+    <p>One plate, one passport stamp at a time.</p>
+  </section>
+
+  <section class="stats" aria-label="Stats">
+    <div class="stamp"><strong>{restaurants.length}</strong><small>Restaurants</small></div>
+    <div class="stamp"><strong>{countriesTried.size}</strong><small>Countries</small></div>
+    <div class="stamp"><strong>{cuisines.size}</strong><small>Cuisines</small></div>
+    <div class="stamp"><strong>{favorites.length}</strong><small>Top picks</small></div>
+  </section>
+
+  {
+    favorites.length > 0 && (
+      <>
+        <h2 class="section-title">Top picks</h2>
+        <div class="grid">
+          {favorites.map((r) => (
+            <RestaurantCard restaurant={r} />
+          ))}
+        </div>
+      </>
+    )
+  }
+
+  <h2 class="section-title">Recently eaten</h2>
+  <div class="grid">
+    {recent.map((r) => <RestaurantCard restaurant={r} />)}
+  </div>
+</Base>
