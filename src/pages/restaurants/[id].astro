@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { restaurants, flag, formatDate } from '../../lib/restaurants';
+import { restaurants, flag, formatDate, photoUrl } from '../../lib/restaurants';
 import type { Restaurant } from '../../lib/schema';
 
 export function getStaticPaths() {
@@ -37,7 +37,7 @@ const mapsUrl =
         <div class="photo-strip">
           {restaurant.photos.map((p) => (
             <figure>
-              <img src={`/photos/${restaurant.id}/${p.file}`} alt={p.caption ?? restaurant.name} loading="lazy" />
+              <img src={photoUrl(restaurant.id, p.file)} alt={p.caption ?? restaurant.name} loading="lazy" />
               {p.caption && <figcaption>{p.caption}</figcaption>}
             </figure>
           ))}

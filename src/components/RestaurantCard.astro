@@ -1,6 +1,6 @@
 ---
 import type { Restaurant } from '../lib/schema';
-import { flag, formatDate } from '../lib/restaurants';
+import { flag, formatDate, photoUrl } from '../lib/restaurants';
 
 interface Props {
   restaurant: Restaurant;
@@ -16,7 +16,7 @@ const photo = r.photos[0];
     {
       photo ? (
         <img
-          src={`/photos/${r.id}/${photo.file}`}
+          src={photoUrl(r.id, photo.file, true)}
           alt={photo.caption ?? r.name}
           loading="lazy"
         />

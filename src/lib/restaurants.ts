@@ -19,6 +19,11 @@ export const favorites = restaurants.filter((r) => r.favorite);
 
 export const countriesTried = new Set(restaurants.map((r) => r.cuisineCountry));
 
+/** URL of a photo written by the admin tool: `<name>.webp` (1600px) and `<name>-thumb.webp` (600px). */
+export function photoUrl(restaurantId: string, file: string, thumb = false): string {
+  return `/photos/${restaurantId}/${thumb ? file.replace(/\.webp$/, '-thumb.webp') : file}`;
+}
+
 /** Turn an ISO alpha-2 code into a flag emoji. */
 export function flag(code: string): string {
   return [...code.toUpperCase()]

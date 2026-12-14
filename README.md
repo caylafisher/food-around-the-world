@@ -1,43 +1,26 @@
-# Astro Starter Kit: Minimal
+# Food Around the World
 
-```sh
-npm create astro@latest -- --template minimal
-```
+A travel-journal-style site for the restaurants I've tried: gallery with filters, map, and a passport of countries eaten.
+Built with [Astro](https://astro.build). Data lives in `data/restaurants.json`; photos in `public/photos/<id>/`.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Commands
 
-## 🚀 Project Structure
+| Command | What it does |
+| :-- | :-- |
+| `npm install` | Install dependencies (Node 22+) |
+| `npm run dev` | Site dev server at `localhost:4321` |
+| `npm run build` | Build the static site into `dist/` (fails on invalid data) |
+| `npm run admin` | Local admin tool at `localhost:4322` (never deployed) |
 
-Inside of your Astro project, you'll see the following folders and files:
+## Adding a restaurant
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+1. `npm run admin` and open http://localhost:4322.
+2. Fill in the form. "Look up coordinates" geocodes the address via OpenStreetMap Nominatim (it sends the address you typed to that service).
+3. Upload photos. They are resized to 1600px and 600px WebP, with metadata (including location) stripped.
+4. Save, review `git diff`, then commit and push to publish.
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+The admin binds to `127.0.0.1` only and rejects requests with an unexpected Host or Origin header.
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+## Data model
 
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+See `src/lib/schema.ts`. `cuisineCountry` (ISO alpha-2) drives the passport; `locationCountry` is where the restaurant physically is.

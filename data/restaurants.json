@@ -11,9 +11,16 @@
     "rating": 5,
     "dateVisited": "2026-03-14",
     "notes": "Sample entry. Replace with a real restaurant.",
+    "hideNotes": false,
     "dishes": [
-      { "name": "Pad see ew", "favorite": true },
-      { "name": "Green curry" }
+      {
+        "name": "Pad see ew",
+        "favorite": true
+      },
+      {
+        "name": "Green curry",
+        "favorite": false
+      }
     ],
     "photos": [],
     "favorite": true
@@ -30,7 +37,13 @@
     "rating": 4,
     "dateVisited": "2025-09-02",
     "notes": "Sample entry. Cacio e pepe worth the trip.",
-    "dishes": [{ "name": "Cacio e pepe", "favorite": true }],
+    "hideNotes": false,
+    "dishes": [
+      {
+        "name": "Cacio e pepe",
+        "favorite": true
+      }
+    ],
     "photos": [],
     "favorite": false
   },
@@ -46,7 +59,13 @@
     "rating": 5,
     "dateVisited": "2026-01-20",
     "notes": "Sample entry. Al pastor straight off the trompo.",
-    "dishes": [{ "name": "Tacos al pastor", "favorite": true }],
+    "hideNotes": false,
+    "dishes": [
+      {
+        "name": "Tacos al pastor",
+        "favorite": true
+      }
+    ],
     "photos": [],
     "favorite": true
   },
@@ -62,8 +81,35 @@
     "rating": 4,
     "dateVisited": "2024-11-08",
     "notes": "Sample entry.",
-    "dishes": [{ "name": "Yakitori" }, { "name": "Karaage" }],
+    "hideNotes": false,
+    "dishes": [
+      {
+        "name": "Yakitori",
+        "favorite": false
+      },
+      {
+        "name": "Karaage",
+        "favorite": false
+      }
+    ],
     "photos": [],
     "favorite": false
+  },
+  {
+    "id": "sticks-n-sushi",
+    "name": "Sticks'n'Sushi",
+    "address": "Nansensgade 59, 1366 Copenhagen",
+    "lat": 55.684336,
+    "lng": 12.565872,
+    "locationCountry": "Denmark",
+    "cuisineCountry": "JP",
+    "cuisine": "Japanese",
+    "rating": 5,
+    "dateVisited": "2023-08-07",
+    "notes": "",
+    "hideNotes": false,
+    "dishes": [],
+    "photos": [],
+    "favorite": true
   }
 ]

@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { restaurants, flag, formatDate } from '../lib/restaurants';
+import { restaurants, flag, formatDate, photoUrl } from '../lib/restaurants';
 
 const pins = restaurants
   .filter((r) => r.lat != null && r.lng != null)
@@ -13,7 +13,7 @@ const pins = restaurants
     rating: r.rating,
     flag: flag(r.cuisineCountry),
     meta: `${r.cuisine} · ${r.locationCountry} · ${formatDate(r.dateVisited)}`,
-    photo: r.photos[0] ? `/photos/${r.id}/${r.photos[0].file}` : null,
+    photo: r.photos[0] ? photoUrl(r.id, r.photos[0].file, true) : null,
   }));
 const missing = restaurants.length - pins.length;
 ---

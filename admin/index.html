@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Admin · Food Around the World</title>
+  <style>
+    :root { --ink:#2b2118; --soft:#6b5a48; --paper:#f6ecd6; --card:#fffaf0; --tomato:#d9482b; --teal:#1f7a7a; --line:#d8c7a0; }
+    * { box-sizing: border-box; }
+    body { margin:0; font:15px/1.45 'Avenir Next','Trebuchet MS',system-ui,sans-serif; color:var(--ink); background:var(--paper); }
+    header { padding:.8rem 1.2rem; border-bottom:3px double var(--ink); display:flex; gap:1rem; align-items:baseline; }
+    header h1 { margin:0; font-size:1.2rem; font-family:Rockwell,Georgia,serif; text-transform:uppercase; letter-spacing:.04em; }
+    header span { color:var(--soft); }
+    .layout { display:grid; grid-template-columns:260px 1fr; gap:1.2rem; padding:1.2rem; max-width:1100px; margin:0 auto; }
+    @media (max-width:760px) { .layout { grid-template-columns:1fr; } }
+    aside { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:.8rem; align-self:start; max-height:80vh; overflow:auto; }
+    aside button.item { display:block; width:100%; text-align:left; padding:.4rem .5rem; margin:0 0 .2rem; border:0; background:none; font:inherit; color:inherit; cursor:pointer; border-radius:4px; }
+    aside button.item:hover, aside button.item.active { background:#f0e2bd; }
+    aside small { color:var(--soft); display:block; }
+    form { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:1.1rem; display:grid; gap:.9rem; }
+    label { display:grid; gap:.25rem; font-weight:600; font-size:.85rem; }
+    input, select, textarea { font:inherit; padding:.45rem .55rem; border:1px solid var(--soft); border-radius:5px; background:#fff; color:var(--ink); font-weight:400; }
+    textarea { min-height:5rem; resize:vertical; }
+    .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:.9rem; }
+    .check { display:flex; align-items:center; gap:.5rem; font-weight:600; }
+    .check input { width:auto; }
+    button { font:inherit; font-weight:700; padding:.5rem 1rem; border-radius:5px; border:2px solid var(--teal); background:var(--teal); color:#fff; cursor:pointer; }
+    button.ghost { background:transparent; color:var(--teal); }
+    button.danger { border-color:var(--tomato); background:transparent; color:var(--tomato); }
+    button:disabled { opacity:.5; cursor:wait; }
+    .actions { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; }
+    .hint { color:var(--soft); font-size:.8rem; font-weight:400; }
+    #status { font-weight:600; }
+    #status.err { color:var(--tomato); } #status.ok { color:var(--teal); }
+    .hits { display:grid; gap:.3rem; }
+    .hits button { text-align:left; font-weight:400; background:#fff; color:var(--ink); border:1px solid var(--soft); }
+    .hits button:hover { background:#f0e2bd; }
+    .photos { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:.7rem; }
+    .photo { border:1px solid var(--line); border-radius:5px; padding:.4rem; background:#fff; display:grid; gap:.3rem; }
+    .photo img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:3px; }
+    fieldset { border:1px dashed var(--soft); border-radius:6px; padding:.7rem; }
+    legend { font-weight:700; padding:0 .3rem; }
+  </style>
+</head>
+<body>
+  <header><h1>Admin</h1><span>Local only. Writes data/restaurants.json and public/photos. Commit and push to publish.</span></header>
+  <div class="layout">
+    <aside>
+      <button type="button" class="ghost" id="newBtn" style="width:100%;margin-bottom:.6rem">+ New restaurant</button>
+      <div id="list"></div>
+    </aside>
+
+    <form id="form" autocomplete="off">
+      <div class="row">
+        <label>Name <input name="name" required /></label>
+        <label>ID (URL slug) <input name="id" required pattern="[a-z0-9\-]+" /><span class="hint" id="idHint"></span></label>
+      </div>
+
+      <fieldset>
+        <legend>Location</legend>
+        <label>Address <input name="address" required placeholder="Street, city, country" /></label>
+        <div class="actions" style="margin:.6rem 0">
+          <button type="button" class="ghost" id="geoBtn">Look up coordinates</button>
+          <span class="hint">Uses OpenStreetMap Nominatim. Sends the address you typed to nominatim.openstreetmap.org.</span>
+        </div>
+        <div id="hits" class="hits"></div>
+        <div class="row">
+          <label>Latitude <input name="lat" type="number" step="any" min="-90" max="90" /></label>
+          <label>Longitude <input name="lng" type="number" step="any" min="-180" max="180" /></label>
+          <label>Country it's in <input name="locationCountry" required /></label>
+        </div>
+      </fieldset>
+
+      <div class="row">
+        <label>Cuisine <input name="cuisine" required list="cuisines" /><datalist id="cuisines"></datalist></label>
+        <label>Cuisine's country <select name="cuisineCountry" required></select></label>
+        <label>Rating
+          <select name="rating">
+            <option value="5">5 ★★★★★</option><option value="4">4 ★★★★</option><option value="3">3 ★★★</option>
+            <option value="2">2 ★★</option><option value="1">1 ★</option>
+          </select>
+        </label>
+        <label>Date visited <input name="dateVisited" type="date" required /></label>
+      </div>
+
+      <label>Notes <textarea name="notes"></textarea></label>
+      <label class="check"><input type="checkbox" name="hideNotes" /> Hide notes on the public site</label>
+
+      <label>Dishes ordered
+        <textarea name="dishes" placeholder="One per line. Start a line with * for a favorite."></textarea>
+        <span class="hint">Example: "* Pad see ew" marks a favorite dish.</span>
+      </label>
+
+      <label class="check"><input type="checkbox" name="favorite" /> Top pick</label>
+
+      <fieldset>
+        <legend>Photos</legend>
+        <p class="hint" style="margin-top:0">Resized to 1600px and 600px WebP. Location metadata is stripped.</p>
+        <div id="photos" class="photos"></div>
+        <label style="margin-top:.7rem">Add photos <input type="file" id="fileInput" accept="image/*" multiple /></label>
+      </fieldset>
+
+      <div class="actions">
+        <button type="submit" id="saveBtn">Save</button>
+        <button type="button" class="danger" id="deleteBtn" hidden>Delete</button>
+        <span id="status" role="status"></span>
+      </div>
+    </form>
+  </div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const form = $('#form');
+let all = [];
+let editingId = null; // null = new
+let photos = [];
+
+const status = (msg, kind = '') => { const s = $('#status'); s.textContent = msg; s.className = kind; };
+const slug = (s) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const thumb = (f) => f.replace(/\.webp$/, '-thumb.webp');
+
+async function api(path, opts = {}) {
+  let res;
+  try { res = await fetch(path, opts); }
+  catch { throw new Error('Cannot reach the admin server. Is `npm run admin` still running? Restart it and reload this page.'); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  return data;
+}
+const post = (path, body) => api(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+
+// Country options for "cuisine's country" (curated ISO alpha-2 list from the server)
+const names = new Intl.DisplayNames(['en'], { type: 'region' });
+async function loadCountries() {
+  const codes = await api('/api/countries');
+  const opts = codes.map((c) => [c, names.of(c) ?? c]).sort((x, y) => x[1].localeCompare(y[1]));
+  form.cuisineCountry.replaceChildren(new Option('Choose…', ''));
+  for (const [c, n] of opts) form.cuisineCountry.append(new Option(`${n} (${c})`, c));
+}
+
+function renderList() {
+  const list = $('#list'); list.replaceChildren();
+  for (const r of [...all].sort((a, b) => b.dateVisited.localeCompare(a.dateVisited))) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'item' + (r.id === editingId ? ' active' : '');
+    b.textContent = r.name;
+    const s = document.createElement('small'); s.textContent = `${r.cuisine} · ${r.dateVisited}`; b.append(s);
+    b.onclick = () => edit(r.id);
+    list.append(b);
+  }
+  const dl = $('#cuisines'); dl.replaceChildren();
+  for (const c of new Set(all.map((r) => r.cuisine))) dl.append(new Option(c));
+}
+
+function renderPhotos() {
+  const box = $('#photos'); box.replaceChildren();
+  photos.forEach((p, i) => {
+    const d = document.createElement('div'); d.className = 'photo';
+    const img = document.createElement('img'); img.src = `/photos/${form.id.value}/${thumb(p.file)}`; img.alt = '';
+    const cap = document.createElement('input'); cap.placeholder = 'Caption'; cap.value = p.caption ?? '';
+    cap.oninput = () => { photos[i].caption = cap.value; };
+    const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'danger'; rm.textContent = 'Remove';
+    rm.onclick = async () => {
+      try { await post('/api/photo/delete', { id: form.id.value, file: p.file }); photos.splice(i, 1); renderPhotos(); status('Photo removed. Save to keep this change.'); }
+      catch (e) { status(e.message, 'err'); }
+    };
+    d.append(img, cap, rm); box.append(d);
+  });
+}
+
+function fill(r) {
+  form.reset();
+  form.name.value = r.name; form.id.value = r.id; form.address.value = r.address;
+  form.lat.value = r.lat ?? ''; form.lng.value = r.lng ?? ''; form.locationCountry.value = r.locationCountry;
+  form.cuisine.value = r.cuisine; form.cuisineCountry.value = r.cuisineCountry; form.rating.value = r.rating;
+  form.dateVisited.value = r.dateVisited; form.notes.value = r.notes; form.hideNotes.checked = r.hideNotes;
+  form.dishes.value = r.dishes.map((d) => (d.favorite ? '* ' : '') + d.name).join('\n');
+  form.favorite.checked = r.favorite;
+  photos = r.photos.map((p) => ({ ...p }));
+}
+
+function edit(id) {
+  const r = all.find((x) => x.id === id); if (!r) return;
+  editingId = id; fill(r);
+  form.id.readOnly = true; $('#idHint').textContent = 'Fixed once created.';
+  $('#deleteBtn').hidden = false; $('#hits').replaceChildren(); status('');
+  renderPhotos(); renderList();
+}
+
+function startNew() {
+  editingId = null; form.reset(); photos = [];
+  form.dateVisited.value = new Date().toISOString().slice(0, 10);
+  form.id.readOnly = false; $('#idHint').textContent = 'Filled from the name; edit if you like.';
+  $('#deleteBtn').hidden = true; $('#hits').replaceChildren(); status('');
+  renderPhotos(); renderList();
+}
+
+form.name.addEventListener('input', () => { if (editingId === null) form.id.value = slug(form.name.value); });
+$('#newBtn').onclick = startNew;
+
+$('#geoBtn').onclick = async () => {
+  const hits = $('#hits'); hits.replaceChildren(); status('Looking up…');
+  try {
+    const found = await post('/api/geocode', { query: form.address.value });
+    if (!found.length) return status('No match. Try a fuller address, or enter coordinates by hand.', 'err');
+    status('Pick the right match:');
+    for (const h of found) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = h.label;
+      b.onclick = () => {
+        form.lat.value = h.lat; form.lng.value = h.lng;
+        if (h.country) form.locationCountry.value = h.country;
+        if (h.countryCode && !form.cuisineCountry.value) form.cuisineCountry.value = h.countryCode;
+        hits.replaceChildren(); status('Coordinates filled in.', 'ok');
+      };
+      hits.append(b);
+    }
+  } catch (e) { status(e.message, 'err'); }
+};
+
+$('#fileInput').onchange = async (ev) => {
+  const id = form.id.value;
+  if (!id) { status('Enter a name first so photos know where to go.', 'err'); ev.target.value = ''; return; }
+  for (const f of ev.target.files) {
+    status(`Uploading ${f.name}…`);
+    try {
+      const out = await api(`/api/photo?id=${encodeURIComponent(id)}&name=${encodeURIComponent(f.name)}`, { method: 'POST', body: f });
+      photos.push({ file: out.file, caption: '' }); renderPhotos();
+    } catch (e) { status(`${f.name}: ${e.message}`, 'err'); ev.target.value = ''; return; }
+  }
+  ev.target.value = ''; status('Photos added. Save to keep them.', 'ok');
+};
+
+function collect() {
+  const num = (v) => (v === '' ? null : Number(v));
+  const dishes = form.dishes.value.split('\n').map((l) => l.trim()).filter(Boolean)
+    .map((l) => (l.startsWith('*') ? { name: l.replace(/^\*\s*/, ''), favorite: true } : { name: l, favorite: false }));
+  return {
+    id: form.id.value.trim(), name: form.name.value.trim(), address: form.address.value.trim(),
+    lat: num(form.lat.value), lng: num(form.lng.value), locationCountry: form.locationCountry.value.trim(),
+    cuisineCountry: form.cuisineCountry.value, cuisine: form.cuisine.value.trim(), rating: Number(form.rating.value),
+    dateVisited: form.dateVisited.value, notes: form.notes.value.trim(), hideNotes: form.hideNotes.checked,
+    dishes, photos: photos.map((p) => (p.caption ? { file: p.file, caption: p.caption } : { file: p.file })),
+    favorite: form.favorite.checked,
+  };
+}
+
+form.addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const btn = $('#saveBtn'); btn.disabled = true; status('Saving…');
+  try {
+    const saved = await post('/api/restaurants', { isNew: editingId === null, restaurant: collect() });
+    all = await api('/api/restaurants'); edit(saved.id); status('Saved. Review the git diff, then commit and push to publish.', 'ok');
+  } catch (e) { status(e.message, 'err'); }
+  finally { btn.disabled = false; }
+});
+
+$('#deleteBtn').onclick = async () => {
+  if (!editingId || !confirm(`Delete "${form.name.value}" and its photos? This cannot be undone (except via git).`)) return;
+  try { await api(`/api/restaurants/${editingId}`, { method: 'DELETE' }); all = await api('/api/restaurants'); startNew(); status('Deleted.', 'ok'); }
+  catch (e) { status(e.message, 'err'); }
+};
+
+(async () => { await loadCountries(); all = await api('/api/restaurants'); startNew(); })().catch((e) => status(e.message, 'err'));
+</script>
+</body>
+</html>
