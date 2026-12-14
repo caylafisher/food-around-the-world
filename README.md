@@ -11,6 +11,7 @@ Built with [Astro](https://astro.build). Data lives in `data/restaurants.json`; 
 | `npm run dev` | Site dev server at `localhost:4321` |
 | `npm run build` | Build the static site into `dist/` (fails on invalid data) |
 | `npm run admin` | Local admin tool at `localhost:4322` (never deployed) |
+| `npm run og` | Regenerate the social share image `public/og.png` |
 
 ## Adding a restaurant
 
@@ -24,3 +25,20 @@ The admin binds to `127.0.0.1` only and rejects requests with an unexpected Host
 ## Data model
 
 See `src/lib/schema.ts`. `cuisineCountry` (ISO alpha-2) drives the passport; `locationCountry` is where the restaurant physically is.
+
+## Deploying (GitHub Pages)
+
+`.github/workflows/deploy.yml` builds and publishes the site on every push to `main`.
+
+1. Create a GitHub repository and push this project to it (`main` branch).
+2. In the repo, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
+3. Push (or run the workflow manually from the **Actions** tab). The site appears at the URL the workflow prints.
+
+The workflow passes the site URL and base path to the build as `SITE` and `BASE`, so links work whether the site lives at
+`username.github.io/food-around-the-world/` or on a custom domain. To build the same way locally:
+
+```sh
+SITE=https://username.github.io BASE=/food-around-the-world npm run build
+```
+
+Only `dist/` is published. `admin/`, `data/` and `scripts/` never leave your machine, though the repo itself (including `data/restaurants.json`) is visible if the GitHub repo is public.

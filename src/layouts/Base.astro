@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { withBase } from '../lib/url';
 
 interface Props {
   title?: string;
@@ -8,16 +9,20 @@ interface Props {
 
 const {
   title = 'Food Around the World',
-  description = 'A travel journal of every restaurant I have tried.',
+  description = 'A travel journal of every restaurant I have tried: map, photos and a passport of countries eaten.',
 } = Astro.props;
 
 const path = Astro.url.pathname;
 const links = [
-  { href: '/', label: 'Home' },
-  { href: '/map/', label: 'Map' },
-  { href: '/gallery/', label: 'Gallery' },
-  { href: '/passport/', label: 'Passport' },
+  { href: withBase(''), label: 'Home' },
+  { href: withBase('map/'), label: 'Map' },
+  { href: withBase('gallery/'), label: 'Gallery' },
+  { href: withBase('passport/'), label: 'Passport' },
 ];
+
+// Absolute URLs (canonical, share image) are only possible once `site` is configured.
+const canonical = Astro.site ? new URL(path, Astro.site).href : null;
+const shareImage = Astro.site ? new URL(withBase('og.png'), Astro.site).href : null;
 ---
 
 <!doctype html>
@@ -26,13 +31,30 @@ const links = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#f6ecd6" />
+    <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
+    {canonical && <link rel="canonical" href={canonical} />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Food Around the World" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {shareImage && <meta property="og:image" content={shareImage} />}
+    {shareImage && <meta property="og:image:width" content="1200" />}
+    {shareImage && <meta property="og:image:height" content="630" />}
+    <meta name="twitter:card" content={shareImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {shareImage && <meta name="twitter:image" content={shareImage} />}
+
     <title>{title}</title>
   </head>
   <body>
+    <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="wrap">
-        <a class="brand" href="/">Food <span>Around</span> the World</a>
+        <a class="brand" href={withBase('')}>Food <span>Around</span> the World</a>
         <nav aria-label="Main">
           {
             links.map((l) => (
@@ -44,7 +66,7 @@ const links = [
         </nav>
       </div>
     </header>
-    <main class="wrap">
+    <main id="main" class="wrap" tabindex="-1">
       <slot />
     </main>
     <footer class="site-footer">

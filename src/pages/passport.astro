@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { countries, countryName } from '../lib/countries';
 import { restaurants, flag } from '../lib/restaurants';
+import { withBase } from '../lib/url';
 
 const total = countries.length;
 const tried = countries.filter((c) => c.tried);
@@ -57,7 +58,7 @@ const byCountry = tried.map((c) => ({
         <ul>
           {c.places.map((r) => (
             <li>
-              <a href={`/restaurants/${r.id}/`}>{r.name}</a>
+              <a href={withBase(`restaurants/${r.id}/`)}>{r.name}</a>
               <span class="card-meta"> · {r.cuisine} · {'★'.repeat(r.rating)}</span>
               {r.favorite && <span class="fav-inline">Top pick</span>}
             </li>

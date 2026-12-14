@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import { withBase } from '../lib/url';
+---
+
+<Base title="Page not found · Food Around the World">
+  <section class="hero">
+    <h1>Lost in translation</h1>
+    <p>That page isn't on the menu.</p>
+    <p style="margin-top:1.5rem">
+      <a href={withBase('')}>Back home</a> · <a href={withBase('gallery/')}>Browse the gallery</a>
+    </p>
+  </section>
+</Base>

@@ -1,11 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import { restaurants, flag, formatDate, photoUrl } from '../lib/restaurants';
+import { withBase } from '../lib/url';
 
 const pins = restaurants
   .filter((r) => r.lat != null && r.lng != null)
   .map((r) => ({
     id: r.id,
+    url: withBase(`restaurants/${r.id}/`),
     name: r.name,
     lat: r.lat,
     lng: r.lng,
@@ -43,7 +45,7 @@ const missing = restaurants.length - pins.length;
   import 'leaflet/dist/leaflet.css';
 
   type Pin = {
-    id: string; name: string; lat: number; lng: number; cuisine: string; rating: number;
+    id: string; url: string; name: string; lat: number; lng: number; cuisine: string; rating: number;
     flag: string; meta: string; photo: string | null;
   };
   const pins: Pin[] = JSON.parse(document.getElementById('pins')!.textContent!);
@@ -79,7 +81,7 @@ const missing = restaurants.length - pins.length;
       <strong>${esc(p.name)}</strong>
       <div class="pop-meta">${esc(p.meta)}</div>
       <div class="stars">${'★'.repeat(p.rating)}${'☆'.repeat(5 - p.rating)}</div>
-      <a href="/restaurants/${esc(p.id)}/">View details →</a>
+      <a href="${esc(p.url)}">View details →</a>
     </div>`;
 
   const markers = pins.map((p) => ({

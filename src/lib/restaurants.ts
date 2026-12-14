@@ -1,5 +1,6 @@
 import raw from '../../data/restaurants.json';
 import { restaurantSchema, type Restaurant } from './schema';
+import { withBase } from './url';
 
 /** Validated at build time: a bad entry fails the build with a clear message. */
 const parsed = restaurantSchema.array().parse(raw);
@@ -21,7 +22,7 @@ export const countriesTried = new Set(restaurants.map((r) => r.cuisineCountry));
 
 /** URL of a photo written by the admin tool: `<name>.webp` (1600px) and `<name>-thumb.webp` (600px). */
 export function photoUrl(restaurantId: string, file: string, thumb = false): string {
-  return `/photos/${restaurantId}/${thumb ? file.replace(/\.webp$/, '-thumb.webp') : file}`;
+  return withBase(`photos/${restaurantId}/${thumb ? file.replace(/\.webp$/, '-thumb.webp') : file}`);
 }
 
 /** Turn an ISO alpha-2 code into a flag emoji. */

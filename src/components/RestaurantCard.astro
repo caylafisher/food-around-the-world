@@ -1,6 +1,7 @@
 ---
 import type { Restaurant } from '../lib/schema';
 import { flag, formatDate, photoUrl } from '../lib/restaurants';
+import { withBase } from '../lib/url';
 
 interface Props {
   restaurant: Restaurant;
@@ -26,7 +27,7 @@ const photo = r.photos[0];
     }
   </div>
   <div class="card-body">
-    <h3><a class="card-link" href={`/restaurants/${r.id}/`}>{r.name}</a></h3>
+    <h3><a class="card-link" href={withBase(`restaurants/${r.id}/`)}>{r.name}</a></h3>
     <div class="card-meta">
       {r.cuisine} · {r.locationCountry} · {formatDate(r.dateVisited)}
     </div>
