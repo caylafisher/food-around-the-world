@@ -58,7 +58,18 @@ const shareImage = Astro.site ? new URL(withBase('og.png'), Astro.site).href : n
     <header class="site-header">
       <div class="wrap">
         <a class="brand" href={withBase('')}>
-          <span>Food</span> Around the World
+          <span class="plate">
+            <svg class="cutlery fork" viewBox="0 0 16 40" aria-hidden="true" focusable="false">
+              <path d="M3 2V13Q3 17.5 7 18V36Q7 38 8 38Q9 38 9 36V18Q13 17.5 13 13V2Z" fill="#fffbf0" />
+              <path d="M3 2V13Q3 17.5 7 18V36Q7 38 8 38Q9 38 9 36V18Q13 17.5 13 13V2M8 2V14" fill="none" stroke="#1f1633" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <svg class="cutlery knife" viewBox="0 0 16 40" aria-hidden="true" focusable="false">
+              <path d="M5.5 2C12 3 13.5 10 12.5 20V36Q12.5 38 9 38Q5.5 38 5.5 36Z" fill="#fffbf0" stroke="#1f1633" stroke-width="2.2" stroke-linejoin="round" />
+              <path d="M5.5 20H12.5" fill="none" stroke="#1f1633" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+            <span class="plate-disc">Food</span>
+          </span>
+          Around the World
           <svg class="globe" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
             <circle cx="16" cy="16" r="13" fill="#2fd0c0" stroke="#1f1633" stroke-width="2.5" />
             <path d="M9 9c3-1 5 0 6 2s-1 3-3 3-3 2-2 4-3 1-4-2-1-6 3-7Z" fill="#fff1d6" stroke="#1f1633" stroke-width="1.5" stroke-linejoin="round" />
