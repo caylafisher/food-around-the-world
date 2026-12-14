@@ -627,6 +627,29 @@ h2.section-title {
   transform: rotate(-45deg);
   margin: 2px;
 }
+/* Cluster bubbles: a count of the pins merged together at this zoom level */
+.cluster span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin: 2px;
+  background: var(--sunshine);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 2px 3px 0 var(--ink);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+.cluster:hover span {
+  transform: scale(1.1);
+}
 .leaflet-container .leaflet-popup-content-wrapper {
   border: 3px solid var(--ink);
   border-radius: var(--radius-sm);
