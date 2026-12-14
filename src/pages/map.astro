@@ -50,9 +50,9 @@ const missing = restaurants.length - pins.length;
   };
   const pins: Pin[] = JSON.parse(document.getElementById('pins')!.textContent!);
 
-  const palette = ['#d9482b', '#1f7a7a', '#e8a627', '#7a4fa3', '#3f8f3f', '#c2527d', '#2f5fa8', '#8a6a3b'];
+  const palette = ['#ff4b2b', '#2fd0c0', '#ffc233', '#8b5cf6', '#3fb950', '#ff8fb1', '#3b82f6', '#a0642d'];
   const ratingColors: Record<number, string> = {
-    1: '#9a9a9a', 2: '#7a9fb3', 3: '#1f7a7a', 4: '#e8a627', 5: '#d9482b',
+    1: '#b8b3c7', 2: '#6fb1ff', 3: '#2fd0c0', 4: '#ffc233', 5: '#ff4b2b',
   };
   const cuisines = [...new Set(pins.map((p) => p.cuisine))].sort();
   const cuisineColor = (c: string) => palette[cuisines.indexOf(c) % palette.length];
