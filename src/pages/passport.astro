@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import { countries, countryName } from '../lib/countries';
+import { restaurants, flag } from '../lib/restaurants';
+
+const total = countries.length;
+const tried = countries.filter((c) => c.tried);
+const pct = Math.round((tried.length / total) * 100);
+
+const byCountry = tried.map((c) => ({
+  ...c,
+  places: restaurants.filter((r) => r.cuisineCountry === c.code),
+}));
+---
+
+<Base title="Passport · Food Around the World">
+  <h1 class="page-title">Passport</h1>
+
+  <section class="progress" aria-label="Progress">
+    <p class="progress-count"><strong>{tried.length}</strong> of {total} countries</p>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax={total} aria-valuenow={tried.length}>
+      <div class="bar-fill" style={`width:${pct}%`}></div>
+    </div>
+    <p class="card-meta">{pct}% of the world eaten so far. Counted by the country the cuisine comes from.</p>
+  </section>
+
+  <h2 class="section-title">All countries</h2>
+  <ul class="stamps">
+    {
+      countries.map((c) => (
+        <li class:list={['stamp-tile', { got: c.tried }]}>
+          {c.tried ? (
+            <a href={`#${c.code}`} title={`${c.name}: see restaurants`}>
+              <span class="flag" aria-hidden="true">{flag(c.code)}</span>
+              <span class="cname">{c.name}</span>
+              <span class="visually-hidden"> (tried)</span>
+            </a>
+          ) : (
+            <span title={`${c.name}: not yet`}>
+              <span class="flag" aria-hidden="true">{flag(c.code)}</span>
+              <span class="cname">{c.name}</span>
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+
+  <h2 class="section-title">Stamps collected</h2>
+  {tried.length === 0 && <p class="empty">No stamps yet. Go eat something.</p>}
+  {
+    byCountry.map((c) => (
+      <section id={c.code} class="stamp-section">
+        <h3>
+          <span aria-hidden="true">{flag(c.code)}</span> {countryName(c.code)}
+        </h3>
+        <ul>
+          {c.places.map((r) => (
+            <li>
+              <a href={`/restaurants/${r.id}/`}>{r.name}</a>
+              <span class="card-meta"> · {r.cuisine} · {'★'.repeat(r.rating)}</span>
+              {r.favorite && <span class="fav-inline">Top pick</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</Base>

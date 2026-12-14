@@ -447,3 +447,105 @@ h2.section-title {
   color: var(--ink-soft);
   font-size: 0.8rem;
 }
+
+/* Passport */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.progress-count {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  margin: 0 0 0.5rem;
+}
+.progress-count strong {
+  font-size: 2.4rem;
+  color: var(--tomato);
+}
+.bar {
+  height: 18px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: #fffaf0;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--tomato),
+    var(--tomato) 8px,
+    #e8694f 8px,
+    #e8694f 16px
+  );
+  min-width: 4px;
+}
+.stamps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+.stamp-tile > a,
+.stamp-tile > span {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  border: 2px dashed var(--paper-dark);
+  border-radius: var(--radius);
+  font-size: 0.85rem;
+  text-decoration: none;
+  color: var(--ink-soft);
+  height: 100%;
+}
+.stamp-tile .flag {
+  font-size: 1.4rem;
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+.stamp-tile:not(.got) .cname {
+  opacity: 0.6;
+}
+.stamp-tile.got > a {
+  border: 3px solid var(--tomato);
+  outline: 2px dashed var(--tomato);
+  outline-offset: 2px;
+  color: var(--tomato);
+  font-weight: 700;
+  transform: rotate(-1.5deg);
+  background: #fffaf0;
+}
+.stamp-tile.got:nth-child(even) > a {
+  transform: rotate(1.2deg);
+  border-color: var(--teal);
+  outline-color: var(--teal);
+  color: var(--teal);
+}
+.stamp-tile.got .flag {
+  filter: none;
+  opacity: 1;
+}
+.stamp-section {
+  scroll-margin-top: 1rem;
+  margin-bottom: 1.25rem;
+}
+.stamp-section h3 {
+  font-family: var(--font-display);
+  margin: 0 0 0.25rem;
+}
+.stamp-section ul {
+  margin: 0;
+  padding-left: 1.5rem;
+}
+.stamp-section:target h3 {
+  background: var(--mustard);
+  display: inline-block;
+  padding: 0 0.4rem;
+}
