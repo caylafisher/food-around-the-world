@@ -179,5 +179,115 @@
     "dishes": [],
     "photos": [],
     "favorite": false
+  },
+  {
+    "id": "cafe-schweizer",
+    "name": "Cafe Schweizer",
+    "address": "Västerlånggatan 9, 111 29 Stockholm, Sweden",
+    "lat": 59.326133,
+    "lng": 18.068825,
+    "locationCountry": "Sweden",
+    "cuisineCountry": "SE",
+    "cuisine": "Bakery",
+    "rating": 3,
+    "dateVisited": "2023-08-11",
+    "notes": "",
+    "hideNotes": false,
+    "dishes": [],
+    "photos": [
+      {
+        "file": "cafeschweizer-mxo3yd3x.webp"
+      }
+    ],
+    "website": "https://www.schweizer.se",
+    "socials": [
+      "https://www.instagram.com/cafeschweizer/"
+    ],
+    "favorite": false
+  },
+  {
+    "id": "gelato-di-natura",
+    "name": "Gelato di Natura",
+    "address": "Danmarksgade 8, 7000 Fredericia, Denmark",
+    "lat": 55.567059,
+    "lng": 9.754414,
+    "locationCountry": "Denmark",
+    "cuisineCountry": "IT",
+    "cuisine": "Ice Cream",
+    "rating": 3,
+    "dateVisited": "2023-08-13",
+    "notes": "",
+    "hideNotes": false,
+    "dishes": [],
+    "photos": [
+      {
+        "file": "gelatodinatura-mxo427t3.webp"
+      }
+    ],
+    "website": "https://gelatodinatura.dk",
+    "favorite": false
+  },
+  {
+    "id": "krages-bageri",
+    "name": "Krages Bageri",
+    "address": "Sankt Laurentii Vej 104, 9990 Skagen, Denmark",
+    "lat": 57.718905,
+    "lng": 10.580198,
+    "locationCountry": "Denmark",
+    "cuisineCountry": "DK",
+    "cuisine": "Bakery",
+    "rating": 4,
+    "dateVisited": "2023-08-14",
+    "notes": "",
+    "hideNotes": false,
+    "dishes": [],
+    "photos": [
+      {
+        "file": "kragesbageri-mxo4aoam.webp"
+      }
+    ],
+    "favorite": false
+  },
+  {
+    "id": "skagen-bryghus",
+    "name": "Skagen Bryghus",
+    "address": "Kirkevej 10, 9990 Skagen, Denmark",
+    "lat": 57.722301,
+    "lng": 10.58391,
+    "locationCountry": "Denmark",
+    "cuisineCountry": "DK",
+    "cuisine": "Brewery",
+    "rating": 3,
+    "dateVisited": "2023-08-14",
+    "notes": "",
+    "hideNotes": false,
+    "dishes": [],
+    "photos": [
+      {
+        "file": "skagenbryghus-mxo4e1z9.webp"
+      }
+    ],
+    "favorite": false
+  },
+  {
+    "id": "kaffebrennen",
+    "name": "Kaffebrennen",
+    "address": "Bryggetorget 2, 0250 Oslo",
+    "lat": 59.909889,
+    "lng": 10.725576,
+    "locationCountry": "Norway",
+    "cuisineCountry": "NO",
+    "cuisine": "Coffee",
+    "rating": 3,
+    "dateVisited": "2023-08-15",
+    "notes": "",
+    "hideNotes": false,
+    "dishes": [],
+    "photos": [
+      {
+        "file": "kaffebrennereit-mxo4m0e6.webp"
+      }
+    ],
+    "favorite": false
   }
 ]
