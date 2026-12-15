@@ -69,7 +69,9 @@ async function loadAll() {
 async function saveAll(list) {
   const tmp = `${DATA}.tmp`;
   await fs.mkdir(path.dirname(DATA), { recursive: true });
-  await fs.writeFile(tmp, JSON.stringify(list, null, 2) + '\n');
+  // Keep the JSON tidy: don't write empty optional lists the schema fills in.
+  const tidy = list.map(({ socials, ...r }) => (socials && socials.length ? { ...r, socials } : r));
+  await fs.writeFile(tmp, JSON.stringify(tidy, null, 2) + '\n');
   await fs.rename(tmp, DATA);
 }
 

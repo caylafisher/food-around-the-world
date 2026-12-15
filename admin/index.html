@@ -94,6 +94,14 @@
         <span class="hint">Example: "* Pad see ew" marks a favorite dish.</span>
       </label>
 
+      <label>Website <input name="website" type="text" inputmode="url" placeholder="https://example.com" />
+        <span class="hint">Optional. Shown as a link on the restaurant's page.</span>
+      </label>
+      <label>Social media links
+        <textarea name="socials" placeholder="One per line, e.g. https://instagram.com/yourplace"></textarea>
+        <span class="hint">Optional. Instagram, Facebook, TikTok, etc. "https://" is added if you leave it off.</span>
+      </label>
+
       <label class="check"><input type="checkbox" name="favorite" /> Top pick</label>
 
       <fieldset>
@@ -178,6 +186,7 @@ function fill(r) {
   form.cuisine.value = r.cuisine; form.cuisineCountry.value = r.cuisineCountry; form.rating.value = r.rating;
   form.dateVisited.value = r.dateVisited ?? ''; form.notes.value = r.notes; form.hideNotes.checked = r.hideNotes;
   form.dishes.value = r.dishes.map((d) => (d.favorite ? '* ' : '') + d.name).join('\n');
+  form.website.value = r.website ?? ''; form.socials.value = (r.socials ?? []).join('\n');
   form.favorite.checked = r.favorite;
   photos = r.photos.map((p) => ({ ...p }));
 }
@@ -257,7 +266,13 @@ function collect() {
   const num = (v) => (v === '' ? null : Number(v));
   const dishes = form.dishes.value.split('\n').map((l) => l.trim()).filter(Boolean)
     .map((l) => (l.startsWith('*') ? { name: l.replace(/^\*\s*/, ''), favorite: true } : { name: l, favorite: false }));
+  // Accept "instagram.com/x" by assuming https://
+  const url = (v) => (/^[a-z][a-z0-9+.-]*:/i.test(v) ? v : 'https://' + v);
+  const website = form.website.value.trim();
+  const socials = form.socials.value.split('\n').map((l) => l.trim()).filter(Boolean).map(url);
   return {
+    ...(website ? { website: url(website) } : {}),
+    ...(socials.length ? { socials } : {}),
     id: form.id.value.trim(), name: form.name.value.trim(), address: form.address.value.trim(),
     lat: num(form.lat.value), lng: num(form.lng.value), locationCountry: form.locationCountry.value.trim(),
     cuisineCountry: form.cuisineCountry.value, cuisine: form.cuisine.value.trim(), rating: Number(form.rating.value),

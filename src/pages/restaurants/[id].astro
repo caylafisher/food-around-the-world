@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import { restaurants, flag, formatDate, photoUrl } from '../../lib/restaurants';
 import type { Restaurant } from '../../lib/schema';
 import { withBase } from '../../lib/url';
+import { linkLabel, linkIcon } from '../../lib/links';
 
 export function getStaticPaths() {
   return restaurants.map((r) => ({ params: { id: r.id }, props: { r } }));
@@ -79,5 +80,41 @@ const mapsUrl =
       <p>{restaurant.address}</p>
       {mapsUrl && <p><a href={mapsUrl} target="_blank" rel="noopener">View on OpenStreetMap ↗</a></p>}
     </section>
+
+    {
+      (restaurant.website || restaurant.socials.length > 0) && (
+        <section>
+          <h2 class="section-title">Online</h2>
+          <ul class="ext-links">
+            {restaurant.website && (
+              <li>
+                <a
+                  href={restaurant.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Website (${linkLabel(restaurant.website)}), opens in a new tab`}
+                  title={`Website (${linkLabel(restaurant.website)})`}
+                >
+                  <svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={linkIcon(restaurant.website, 'website')} />
+                </a>
+              </li>
+            )}
+            {restaurant.socials.map((url) => (
+              <li>
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${linkLabel(url)}, opens in a new tab`}
+                  title={linkLabel(url)}
+                >
+                  <svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={linkIcon(url)} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
   </article>
 </Base>

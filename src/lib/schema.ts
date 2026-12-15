@@ -11,6 +11,12 @@ export const photoSchema = z.object({
   caption: z.string().optional(),
 });
 
+/** Only web links: rejects javascript:, data:, mailto: and friends. */
+export const webUrlSchema = z
+  .string()
+  .url()
+  .refine((u) => /^https?:\/\//i.test(u), 'must start with http:// or https://');
+
 export const restaurantSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/, 'id must be a lowercase slug'),
   name: z.string().min(1),
@@ -34,6 +40,10 @@ export const restaurantSchema = z.object({
   hideNotes: z.boolean().default(false),
   dishes: z.array(dishSchema).default([]),
   photos: z.array(photoSchema).default([]),
+  /** The restaurant's own website. */
+  website: webUrlSchema.optional(),
+  /** Social media pages (Instagram, Facebook, ...). */
+  socials: z.array(webUrlSchema).default([]),
   favorite: z.boolean().default(false),
 });
 
