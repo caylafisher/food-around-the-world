@@ -18,6 +18,11 @@
         "file": "sticksnsushi-mxnu7azn.webp"
       }
     ],
+    "website": "https://www.sticksnsushi.com/dk/en/",
+    "socials": [
+      "https://www.instagram.com/sticksnsushi.dk/",
+      "https://www.facebook.com/sticksnsushi/"
+    ],
     "favorite": true
   },
   {
@@ -61,6 +66,9 @@
         "file": "stpeders-mxnucuyj.webp"
       }
     ],
+    "socials": [
+      "https://www.instagram.com/sct.pedersbageriogkonditori/"
+    ],
     "favorite": false
   },
   {
@@ -81,6 +89,10 @@
       {
         "file": "hallernes-mxnu7kcw.webp"
       }
+    ],
+    "website": "https://www.hallernes.dk/en",
+    "socials": [
+      "https://www.instagram.com/hallernes/"
     ],
     "favorite": false
   },
@@ -103,6 +115,10 @@
         "file": "vaffelbageren-mxnu7ss4.webp"
       }
     ],
+    "website": "https://vaffelbageren.dk",
+    "socials": [
+      "https://www.instagram.com/vaffelbagerennyhavn/"
+    ],
     "favorite": false
   },
   {
@@ -123,6 +139,10 @@
       {
         "file": "fabrique-mxnu721p.webp"
       }
+    ],
+    "website": "https://fabriquebakery.com",
+    "socials": [
+      "https://www.instagram.com/fabriquebakery/"
     ],
     "favorite": false
   },
